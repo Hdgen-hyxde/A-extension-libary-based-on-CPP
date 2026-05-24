@@ -9,4 +9,4 @@ input include some Function about safety,these can can ensure that strings input
 variables of the corresponding type, and clears the buffer when conversion is not possible
 
 //THIS LIBARY WILL BE UPLOAD CONTINUOUS,ENSURE THERE ARE NO ERROE OR UNEXPECTATION AND ADD MORE NEW FUNCTION-
-//TO EXETENSE THE RANGE THIS GITBASE FIT 
+TO EXETENSE THE RANGE THIS GITBASE FIT 
