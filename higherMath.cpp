@@ -1,4 +1,4 @@
-#include <higherMath.hpp>
+#include "higherMath.hpp"
 #include <iostream>
 #include <ostream>
 #include <utility>
@@ -197,15 +197,15 @@ namespace hmp{
         }
     static void Div(std::vector<std::vector<Fraction>>& Matrix,int const changing_line,int const data_line,int const line) {
             Fraction const times=Matrix[changing_line][line]/Matrix[data_line][line];
-            std::vector<Fraction> mult_template;
+            std::vector<Fraction> plus_template;
             for (Fraction const&val:Matrix[data_line]) {
-                mult_template.push_back(val*times);
+                plus_template.push_back(val*times);
             }
             for (int i=0;i<Matrix[0].size();i++) {
-                Matrix[changing_line][i]-=mult_template[i];
+                Matrix[changing_line][i]-=plus_template[i];
             }
         }
-    static void Mult(std::vector<std::vector<Fraction>>& Matrix,int const line,Fraction const& times) {
+    static void Plus(std::vector<std::vector<Fraction>>& Matrix,int const line,Fraction const& times) {
             for (int i=0;i<Matrix[0].size();i++) {
                 Matrix[line][i]*=times;
             }
@@ -217,7 +217,7 @@ namespace hmp{
                     swap(Matrix,i,time);
                     break;
                 }else if (Matrix[i][time]!=1&&Matrix[i][time]!=0) {   //这个循环会寻找第time列的主元行
-                    Mult(Matrix,i,Matrix[i][time].Inverted());
+                    Plus(Matrix,i,Matrix[i][time].Inverted());
                     swap(Matrix,i,time);
                     break;
                 }
