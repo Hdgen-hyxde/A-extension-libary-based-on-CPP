@@ -1,20 +1,21 @@
-#include <input.hpp>
+#include "input.hpp"
 #include <iostream>
-#include <limits>
 #include <string>
-#include<synchapi.h>
+#include<thread>
+#include <chrono>
+//#include <limits>
 
-namespace hpp{
-    int SafeIntInput(const std::string&str) {
+namespace input{
+    template<typename T> T SafeNumberInput(const std::string&str) {
         while (true) {
             std::cout << str<<std::endl;
-            if (int temp; std::cin>>temp) {
+            if (T temp; std::cin>>temp) {
                 return temp;
             }else {
                 std::cin.clear();
                 std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                std::cout << "please input a int"<<std::endl;
-                Sleep(2000);
+                std::cout << "please input a number"<<std::endl;
+                std::this_thread::sleep_for(std::chrono::seconds(2));
                 system("cls");
             }
         }
@@ -28,8 +29,23 @@ namespace hpp{
                 std::cin.clear();
                 std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
                 std::cout << "please input a char"<<std::endl;
-                Sleep(2000);
+                std::this_thread::sleep_for(std::chrono::seconds(2));
                 system("cls");
+            }
+        }
+    }
+    int ChooseInput(std::string const&str,int const ChooseRange) {
+        while (true) {
+            std::cout << str<<std::endl;
+            if (int temp; std::cin>>temp) {
+                if (temp<=ChooseRange&&temp>0) {
+                    return temp;
+                }else {
+                    std::cin.clear();
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    std::this_thread::sleep_for(std::chrono::seconds(2));
+                    system("cls");
+                }
             }
         }
     }

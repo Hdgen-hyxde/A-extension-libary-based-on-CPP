@@ -4,7 +4,8 @@
 #pragma once
 #include <iostream>
 
-namespace hpp {
-    int SafeIntInput(const std::string&str);
+namespace input {
+    template<typename T> T SafeNumberInput(const std::string&str);
     char SafeCharInput(const std::string&str);
+    int ChooseInput(std::string const&str,int ChooseRange);
 }
