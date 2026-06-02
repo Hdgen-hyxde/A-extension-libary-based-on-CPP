@@ -10,6 +10,5 @@ namespace hmp {
     using Result = Error_Code;
     class Fraction;
     class Expectation;
-    Result Matrix_Calculate(std::vector<std::vector<Fraction>>& Matrix, std::vector<int>* result_ptr);
-    Result Matrix_Calculate(std::vector<std::vector<int>>const&Matrix,std::vector<int>* result_ptr);
+    class Matrix;
 }

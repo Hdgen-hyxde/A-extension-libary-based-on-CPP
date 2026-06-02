@@ -192,88 +192,99 @@ namespace hmp{
         Error_Code code;
         std::string  msg;
     };
-    static void swap (std::vector<std::vector<Fraction>> & Matrix,int const line_one,int const line_two) {
-            std::swap(Matrix[line_one],Matrix[line_two]);
+    class Matrix {
+    private:
+        void swap (int const line_one,int const line_two) {
+            std::swap(matrix[line_one],matrix[line_two]);
         }
-    static void Div(std::vector<std::vector<Fraction>>& Matrix,int const changing_line,int const data_line,int const line) {
-            Fraction const times=Matrix[changing_line][line]/Matrix[data_line][line];
+        void Div(int const changing_line,int const data_line,int const line) {
+            Fraction const times=matrix[changing_line][line]/matrix[data_line][line];
             std::vector<Fraction> plus_template;
-            for (Fraction const&val:Matrix[data_line]) {
+            for (Fraction const&val:matrix[data_line]) {
                 plus_template.push_back(val*times);
             }
-            for (int i=0;i<Matrix[0].size();i++) {
-                Matrix[changing_line][i]-=plus_template[i];
+            for (int i=0;i<matrix[0].size();i++) {
+                matrix[changing_line][i]-=plus_template[i];
             }
         }
-    static void Plus(std::vector<std::vector<Fraction>>& Matrix,int const line,Fraction const& times) {
-            for (int i=0;i<Matrix[0].size();i++) {
-                Matrix[line][i]*=times;
+        void Plus(int const line,Fraction const& times) {
+            for (int i=0;i<matrix[0].size();i++) {
+                matrix[line][i]*=times;
             }
         }
-    Result Matrix_Calculate(std::vector<std::vector<Fraction>>& Matrix,[[maybe_unused]]std::vector<int>*const result_ptr) {
-        for (int time=0;time<Matrix.size();time++) {  //这里表示的是列，因为主元的数量要和矩阵秩的数量一致，应为正方形
-            for (int i=time;i<Matrix.size();i++) {    //这里的逻辑比较难难以理解，主要在于time既可以表示行也可以表示列
-                if (Matrix[i][time]==1) {             //由于主元行的行和列是一样的数字，所以这里就牺牲了一些可读性换取了性能
-                    swap(Matrix,i,time);
-                    break;
-                }else if (Matrix[i][time]!=1&&Matrix[i][time]!=0) {   //这个循环会寻找第time列的主元行
-                    Plus(Matrix,i,Matrix[i][time].Inverted());
-                    swap(Matrix,i,time);
-                    break;
+        std::vector<std::vector<Fraction>>matrix;
+        std::vector<int>final_Result;
+    public:
+        explicit Matrix(std::vector<std::vector<int>>const&Primary_Matrix) {
+            for (std::vector<int>const&i:Primary_Matrix) {
+                std::vector<Fraction>temp_template;
+                for (int j:i) {
+                    Fraction temp(j);
+                    temp_template.push_back(temp);
+                }
+                matrix.push_back(temp_template);
+            }
+        }
+        explicit Matrix(std::vector<std::vector<Fraction>> const &Primary_Matrix):matrix(Primary_Matrix){}
+        Result Matrix_Calculate() {
+            for (int time=0;time<matrix.size();time++) {  //这里表示的是列，因为主元的数量要和矩阵秩的数量一致，应为正方形
+                for (int i=time;i<matrix.size();i++) {    //这里的逻辑比较难难以理解，主要在于time既可以表示行也可以表示列
+                    if (matrix[i][time]==1) {             //由于主元行的行和列是一样的数字，所以这里就牺牲了一些可读性换取了性能
+                        swap(i,time);
+                        break;
+                    }else if (matrix[i][time]!=1&&matrix[i][time]!=0) {   //这个循环会寻找第time列的主元行
+                        Plus(i,matrix[i][time].Inverted());
+                        swap(i,time);
+                        break;
+                    }
+                }
+                for (int i=0;i<matrix.size();i++) {
+                    if (matrix[i][time]!=0) {
+                        Div(i,time,time);
+                    }
                 }
             }
-            for (int i=0;i<Matrix.size();i++) {
-                if (Matrix[i][time]!=0) {
-                    Div(Matrix,i,time,time);
+            for (int i=0;i<matrix.size();i++) {
+                bool is_dead_line=true;
+                for (Fraction const&fra:matrix[i]) {
+                    if (fra!=0) {
+                        is_dead_line=false;
+                    }
+                }
+                if (is_dead_line) {
+                    matrix.erase(matrix.begin()+i);
                 }
             }
-        }
-        for (int i=0;i<Matrix.size();i++) {
-            bool is_dead_line=true;
-            for (Fraction const&fra:Matrix[i]) {
-                if (fra!=0) {
-                    is_dead_line=false;
+            if (matrix.size()>matrix[0].size()) {
+                return Error_Code::Matrix_NoSolution;
+            }else if (matrix.size()==matrix[0].size()) {
+                return Error_Code::Matrix_NormalSolution;
+            }
+            std::vector<Fraction>Primary_Result;
+            for (auto const&val:matrix) {
+                Fraction summerize;
+                for (size_t i=matrix.size();i<val.size();i++) {
+                    summerize-=val[i];
                 }
+                Primary_Result.push_back(summerize);
             }
-            if (is_dead_line) {
-                Matrix.erase(Matrix.begin()+i);
+            int lcm=1;
+            for (Fraction const&fra:Primary_Result) {
+                lcm=std::lcm(lcm,fra.GetDen());
+            }
+            for (Fraction& fra:Primary_Result) {
+                fra*=lcm;
+                final_Result.push_back(fra.Translate());
+            }
+            return Error_Code::Success;
+        }
+        void ShowResult()const {
+            for (int const number:final_Result) {
+                std::cout<<number<<" ";
             }
         }
-        if (Matrix.size()>Matrix[0].size()) {
-            return Error_Code::Matrix_NoSolution;
-        }else if (Matrix.size()==Matrix[0].size()) {
-            return Error_Code::Matrix_NormalSolution;
+        [[nodiscard]] auto GetResult()const {
+            return final_Result;
         }
-        std::vector<Fraction>Primary_Result;
-        static std::vector<int>final_Result;
-        *result_ptr=final_Result;
-        for (auto const&val:Matrix) {
-            Fraction summerize;
-            for (size_t i=Matrix.size();i<val.size();i++) {
-                summerize-=val[i];
-            }
-            Primary_Result.push_back(summerize);
-        }
-        int lcm=1;
-        for (Fraction const&fra:Primary_Result) {
-            lcm=std::lcm(lcm,fra.GetDen());
-        }
-        for (Fraction& fra:Primary_Result) {
-            fra*=lcm;
-            final_Result.push_back(fra.Translate());
-        }
-        return Error_Code::Success;
-    }
-    Result Matrix_Calculate(std::vector<std::vector<int>>const&Matrix,std::vector<int>*const result_ptr) {
-        std::vector<std::vector<Fraction>> real_Matrix;
-        for (std::vector<int>const&i:Matrix) {
-            std::vector<Fraction>temp_template;
-            for (int j:i) {
-                Fraction temp(j);
-                temp_template.push_back(temp);
-            }
-            real_Matrix.push_back(temp_template);
-        }
-        return Matrix_Calculate(real_Matrix,result_ptr);
-    }
+    };
 }

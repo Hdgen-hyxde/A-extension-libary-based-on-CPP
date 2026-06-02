@@ -38,7 +38,22 @@ namespace input{
         while (true) {
             std::cout << str<<std::endl;
             if (int temp; std::cin>>temp) {
-                if (temp<=ChooseRange&&temp>0) {
+                if (temp<ChooseRange&&temp>0) {
+                    return temp;
+                }else {
+                    std::cin.clear();
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    std::this_thread::sleep_for(std::chrono::seconds(2));
+                    system("cls");
+                }
+            }
+        }
+    }
+    int ChooseInput(std::string const&str,int const MinRange,int const MaxRange) {
+        while (true) {
+            std::cout << str<<std::endl;
+            if (int temp; std::cin>>temp) {
+                if (temp<MaxRange&&temp>MinRange) {
                     return temp;
                 }else {
                     std::cin.clear();
